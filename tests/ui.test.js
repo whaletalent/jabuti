@@ -7,7 +7,8 @@ const dom = () => {
     <button id="play"></button><button id="stop" disabled></button>
     <button id="undo"></button><button id="redo"></button>
     <input id="velocidade" type="range" value="25"><input id="passo" type="range" value="8"><output id="passo-valor">8</output>
-    <div id="preloader"></div><div id="welcome"></div><button id="start"></button><button id="lang"></button>`;
+    <div id="preloader"></div><button id="lang"></button>
+    <div id="app"><div id="welcome"><button id="start"></button></div><div id="behind"></div></div>`;
 };
 const deps = () => ({
   runner: { run: vi.fn(), stop: vi.fn(), setSpeed: vi.fn() },
@@ -66,5 +67,37 @@ describe("ui", () => {
     expect(document.getElementById("welcome").style.display).toBe("none");
     document.getElementById("lang").click();
     expect(onToggleLang).toHaveBeenCalledOnce();
+  });
+
+  it("keeps the app behind the welcome dialog inert until it is dismissed", () => {
+    dom();
+    bindUi(deps());
+    const behind = document.getElementById("behind");
+    expect(behind.inert).toBe(true);
+    document
+      .getElementById("welcome")
+      .dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    expect(document.getElementById("welcome").style.display).toBe("none");
+    expect(behind.inert).toBe(false);
+    expect(document.activeElement.id).toBe("play");
+  });
+
+  it("does not make the app inert when the welcome dialog starts hidden", () => {
+    dom();
+    document.getElementById("welcome").style.display = "none";
+    bindUi(deps());
+    expect(document.getElementById("behind").inert).not.toBe(true);
+  });
+
+  it("moves keyboard focus off Run and Stop before disabling them", () => {
+    dom();
+    const ui = bindUi(deps());
+    const play = document.getElementById("play");
+    play.focus();
+    ui.setRunning(true);
+    expect(document.activeElement.id).toBe("stop");
+    ui.setRunning(false);
+    document.getElementById("stop").click();
+    expect(document.activeElement.id).toBe("play");
   });
 });
