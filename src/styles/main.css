@@ -402,6 +402,11 @@ canvas {
   outline: none;
 }
 
+.speedRoll:focus-visible {
+  outline: 2px solid var(--blockly-green-light);
+  outline-offset: 6px;
+}
+
 .speedRoll::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
@@ -453,6 +458,20 @@ canvas {
   padding: 0.1em;
   text-align: center;
   visibility: hidden;
+}
+
+.botao:focus-visible span {
+  visibility: visible;
+  bottom: 2.5em;
+  left: -0.8em;
+  z-index: 999;
+}
+
+.velocidade:has(:focus-visible) > span {
+  visibility: visible;
+  bottom: 2em;
+  left: -0.8em;
+  z-index: 999;
 }
 
 @media (hover: hover) {
