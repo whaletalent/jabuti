@@ -180,3 +180,23 @@ describe("runner turbo", () => {
     expect(api.jabutiPF).toHaveBeenCalledTimes(3);
   });
 });
+
+describe("runner sandbox API names", () => {
+  it("a user variable named after an API function does not shadow it", () => {
+    const ws = new Blockly.Workspace();
+    const v = ws.getVariableMap().createVariable("setColor");
+    const set = ws.newBlock("variables_set");
+    set.setFieldValue(v.getId(), "VAR");
+    set
+      .getInput("VALUE")
+      .connection.connect(ws.newBlock("math_number").outputConnection);
+    const colour = ws.newBlock("color");
+    set.nextConnection.connect(colour.previousConnection);
+    const api = apiMock();
+    const onFinish = vi.fn();
+    createRunner({ workspace: ws, api, speedMs: 1, onFinish }).run();
+    vi.runAllTimers();
+    expect(onFinish).toHaveBeenCalledWith({ error: null });
+    expect(api.setColor).toHaveBeenCalledWith("#FFFFFF");
+  });
+});

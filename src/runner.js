@@ -10,6 +10,12 @@ const CONVERTERS = {
   highlightBlock: (args) => [args[0]],
 };
 
+// Reserve the sandbox API names once, so a user variable or function called
+// e.g. "setColor" is renamed by the generator instead of shadowing the API.
+javascriptGenerator.addReservedWords(
+  [...Object.keys(CONVERTERS), "code"].join(","),
+);
+
 export function createRunner({
   workspace,
   api,
@@ -55,7 +61,6 @@ export function createRunner({
   const run = () => {
     if (running) return;
     javascriptGenerator.STATEMENT_PREFIX = "highlightBlock(%1);\n";
-    javascriptGenerator.addReservedWords("highlightBlock,code");
     const code = javascriptGenerator.workspaceToCode(workspace);
     interpreter = new Interpreter(code, (interp, globalScope) => {
       for (const [name, convert] of Object.entries(CONVERTERS)) {
